@@ -84,13 +84,7 @@
       <div class="card"><p class="muted small">${esc(b.beschreibung)}</p>
         <div class="stats"><div class="stat"><b>${s.gelesen}/${s.von}</b><small>gelesen</small></div><div class="stat"><b>${s.versuche ? Math.round(s.beste * 100) + ' %' : '–'}</b><small>beste Prüfung</small></div><div class="stat"><b>${s.fehler}</b><small>offene Fehler</small></div></div>
       </div>
-      <div class="list">${b.lektionen.map(l => `<a class="tile" href="#/l/${l.id}"><span class="num${stand.gelesen[l.id] ? ' done' : ''}">${stand.gelesen[l.id] ? '✓' : l.nr}</span><span class="body"><b>${esc(l.titel)}</b><small>ca. ${l.minuten} Min.${l.ton ? ' · zum Anhören' : ''}</small></span><span class="chev">›</span></a>`).join('')}</div>
-      <div class="card" style="margin-top:14px"><h3>Fragen zu diesem Bereich</h3><p class="muted small">${b.fragen.length} Fragen im Pool, jedes Mal neu gemischt.</p>
-        <div class="row"><button class="btn" data-quiz="ueben" data-b="${b.n}">Üben (${UEBEN_ANZAHL})</button><button class="btn primary" data-quiz="pruefung" data-b="${b.n}">Prüfung (${PRUEF_ANZAHL})</button></div>
-        ${s.fehler ? `<div class="row"><button class="btn" data-quiz="fehler" data-b="${b.n}">${s.fehler} Fehler wiederholen</button></div>` : ''}
-        <p class="hint">Prüfung bestanden ab ${Math.round(BESTANDEN * 100)} %. ${s.bestanden ? '<span class="badge ok">bestanden</span>' : ''}</p>
-      </div>`);
-    quizKnoepfe();
+      <div class="list">${b.lektionen.map(l => `<a class="tile" href="#/l/${l.id}"><span class="num${stand.gelesen[l.id] ? ' done' : ''}">${stand.gelesen[l.id] ? '✓' : l.nr}</span><span class="body"><b>${esc(l.titel)}</b><small>ca. ${l.minuten} Min.${l.ton ? ' · zum Anhören' : ''}</small></span><span class="chev">›</span></a>`).join('')}</div>`);
   }
 
   function seiteLektion(l) {
@@ -99,7 +93,6 @@
     const naechste = b.lektionen[i + 1] || (bereichNr(b.n + 1) || {}).lektionen?.[0];
     const grafik = l.grafik ? `<figure>${l.grafik.svg}${l.grafik.unterschrift ? `<figcaption>${esc(l.grafik.unterschrift)}</figcaption>` : ''}</figure>` : '';
     const abschnitte = l.abschnitte.map((a, k) => `<div class="card"><h3>${esc(a.titel)}</h3>${a.html}${l.grafik && l.grafik.nach_abschnitt === k + 1 ? grafik : ''}</div>`).join('');
-    const fragenZahl = b.fragen.filter(f => f.lektion === l.id).length;
     render(kopf(esc(l.titel), '#/b/' + b.n) + `
       <div class="card"><span class="badge">Bereich ${b.n} · Lektion ${l.nr}</span> <span class="badge gold">ca. ${l.minuten} Min.</span>
         ${l.ton ? `<audio controls preload="none" src="${l.ton}"></audio><p class="hint">Vorgelesen von einer lokalen Computerstimme. Kurzfassung der Lektion.</p>` : ''}
@@ -109,10 +102,8 @@
       <div class="box merke"><b class="t">Merke dir</b>${esc(l.merke)}</div>
       ${l.ehrlich ? `<div class="box ehrlich"><b class="t">Ehrlich bleiben</b>${esc(l.ehrlich)}</div>` : ''}
       ${l.quellen && l.quellen.length ? `<div class="card"><details><summary>Quellen</summary><ul class="src">${l.quellen.map(q => `<li>${esc(q.titel)}<br>${esc(q.url)}${q.abgerufen ? ' · abgerufen ' + esc(q.abgerufen) : ''}</li>`).join('')}</ul></details></div>` : ''}
-      <div class="row">${fragenZahl ? `<button class="btn" id="lektion-ueben">${fragenZahl} Fragen dazu üben</button>` : ''}${naechste ? `<a class="btn primary" href="#/l/${naechste.id}">Nächste Lektion</a>` : `<a class="btn primary" href="#/pruefen">Zu den Prüfungen</a>`}</div>`);
+      <div class="row">${naechste ? `<a class="btn primary" href="#/l/${naechste.id}">Nächste Lektion</a>` : `<a class="btn primary" href="#/">Zur Übersicht</a>`}</div>`);
     if (!stand.gelesen[l.id]) { stand.gelesen[l.id] = new Date().toISOString(); sichern(); }
-    const knopf = document.getElementById('lektion-ueben');
-    if (knopf) knopf.onclick = () => quizStarten({art: 'ueben', titel: l.titel, fragen: b.fragen.filter(f => f.lektion === l.id), zurueck: '#/l/' + l.id});
   }
 
   function seitePruefen() {
@@ -123,7 +114,7 @@
         <div class="row"><button class="btn primary" data-quiz="gesamt">Abschlussprüfung starten</button></div></div>
       ${fehlerZahl ? `<div class="card"><h2>Fehler wiederholen</h2><p class="muted small">${fehlerZahl} Fragen hast du zuletzt falsch beantwortet. Wer sie richtig beantwortet, ist sie los.</p><div class="row"><button class="btn" data-quiz="fehler">Alle Fehler üben</button></div></div>` : ''}
       <div class="list">${bereiche.map(b => { const s = bereichStand(b);
-        return `<div class="card"><h3>${b.n}. ${esc(b.titel)} ${s.bestanden ? '<span class="badge ok">bestanden</span>' : ''}</h3><p class="muted small">${b.fragen.length} Fragen${s.versuche ? ' · beste Prüfung ' + Math.round(s.beste * 100) + ' %' : ''}</p><div class="row"><button class="btn" data-quiz="ueben" data-b="${b.n}">Üben</button><button class="btn primary" data-quiz="pruefung" data-b="${b.n}">Prüfung</button></div></div>`; }).join('')}</div>`);
+        return `<div class="card"><h3>${b.n}. ${esc(b.titel)} ${s.bestanden ? '<span class="badge ok">bestanden</span>' : ''}</h3><p class="muted small">${b.fragen.length} Fragen im Pool, jedes Mal neu gemischt${s.versuche ? ' · beste Prüfung ' + Math.round(s.beste * 100) + ' %' : ''}</p><div class="row"><button class="btn" data-quiz="ueben" data-b="${b.n}">Üben (${UEBEN_ANZAHL})</button><button class="btn primary" data-quiz="pruefung" data-b="${b.n}">Prüfung (${PRUEF_ANZAHL})</button></div>${s.fehler ? `<div class="row"><button class="btn" data-quiz="fehler" data-b="${b.n}">${s.fehler} Fehler wiederholen</button></div>` : ''}</div>`; }).join('')}</div>`);
     quizKnoepfe();
   }
 
