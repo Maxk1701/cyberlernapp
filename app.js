@@ -255,6 +255,17 @@
     const t = document.createElement('div'); t.className = 'toast'; t.textContent = text;
     document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
   }
-  if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    // Neue Version übernommen: Seite einmal neu laden, damit sie sofort gilt (nicht mitten in einem Quiz).
+    const hatteSchon = !!navigator.serviceWorker.controller;
+    let neuGeladen = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hatteSchon || neuGeladen) return;
+      neuGeladen = true;
+      if (location.hash.startsWith('#/quiz')) hinweis('Neue Version geladen, sie gilt ab dem nächsten Öffnen.');
+      else location.reload();
+    });
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
   zeigen();
 })();

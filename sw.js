@@ -1,12 +1,13 @@
 // Offline-Speicher der CyberLernapp. Die Grunddateien werden beim Einrichten geladen, die Vorlesungen beim ersten
 // Abspielen oder über „Alle Vorlesungen offline laden“. Der Lernstand liegt NICHT hier, sondern im localStorage.
-const VERSION = '20261204-861bf30d';
+const VERSION = '20261204-76144b6d';
 const KERN = 'cyberlernapp-kern-' + VERSION;
 const TON = 'cyberlernapp-ton';
-const DATEIEN = ["./", "index.html", "app.css?v=20261204-861bf30d", "app.js?v=20261204-861bf30d", "inhalt.js?v=20261204-861bf30d", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+const DATEIEN = ["./", "index.html", "app.css?v=20261204-76144b6d", "app.js?v=20261204-76144b6d", "inhalt.js?v=20261204-76144b6d", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(KERN).then(cache => cache.addAll(DATEIEN)).then(() => self.skipWaiting()));
+  // cache: 'reload' umgeht den Browser-Zwischenspeicher, damit nach einem Update wirklich die neuen Dateien landen.
+  event.waitUntil(caches.open(KERN).then(cache => cache.addAll(DATEIEN.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
